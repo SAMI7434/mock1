@@ -38,19 +38,16 @@ const Agent = ({
   useEffect(() => {
     const onCallStart = () => {
       setCallStatus(CallStatus.ACTIVE);
-    };
-
-    const onCallEnd = () => {
-      setCallStatus(CallStatus.FINISHED);
-    };
-
-    const onMessage = (message: Message) => {
-      if (message.type === "transcript" && message.transcriptType === "final") {
-        const newMessage = { role: message.role, content: message.transcript };
-        setMessages((prev) => [...prev, newMessage]);
-      }
-    };
-
+    if (type === "generate") {
+      await vapi.start(
+        process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID!,
+        {
+          variableValues: {
+            username: userName,
+            userid: userId,
+          },
+        }
+      );
     const onSpeechStart = () => {
       console.log("speech start");
       setIsSpeaking(true);
@@ -62,7 +59,15 @@ const Agent = ({
     };
 
     const onError = (error: Error) => {
-      console.log("Error:", error);
+      console.error("Vapi API Error:", error);
+      if (error && typeof error === 'object') {
+        // Log error details if available
+        for (const key in error) {
+          if (Object.prototype.hasOwnProperty.call(error, key)) {
+            console.error(`Vapi Error Detail [${key}]:`, error[key as keyof typeof error]);
+          }
+        }
+      }
     };
 
     vapi.on("call-start", onCallStart);
