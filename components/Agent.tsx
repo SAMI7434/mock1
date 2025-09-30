@@ -38,16 +38,16 @@ const Agent = ({
   useEffect(() => {
     const onCallStart = () => {
       setCallStatus(CallStatus.ACTIVE);
-    if (type === "generate") {
-      await vapi.start(
-        process.env.NEXT_PUBLIC_VAPI_WORKFLOW_ID!,
-        {
-          variableValues: {
-            username: userName,
-            userid: userId,
-          },
-        }
-      );
+    };
+
+    const onCallEnd = () => {
+      setCallStatus(CallStatus.FINISHED);
+    };
+
+    const onMessage = (message: any) => {
+      // You may want to update messages state here if needed
+    };
+
     const onSpeechStart = () => {
       console.log("speech start");
       setIsSpeaking(true);
